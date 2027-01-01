@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY StudentManagementSystem.csproj ./
+RUN dotnet restore StudentManagementSystem.csproj
+COPY . .
+RUN dotnet publish StudentManagementSystem.csproj -c Release --no-restore -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+WORKDIR /app
+COPY --from=build /app/publish ./
+ENV ASPNETCORE_URLS=http://+:80
+ENV ConnectionStrings__DefaultConnection="Data Source=/tmp/studenthub.db"
+ENV PORT=80
+ENTRYPOINT ["dotnet", "StudentManagementSystem.dll"]
